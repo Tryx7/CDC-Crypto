@@ -1,0 +1,28 @@
+{
+  "name": "crypto-postgres-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "crypto_admin",
+    "database.password": "SecurePassword123!",
+    "database.dbname": "crypto_pipeline",
+    "database.server.name": "crypto_server",
+    "table.include.list": "public.latest_prices,public.ticker_24h,public.order_book,public.recent_trades,public.klines",
+    "plugin.name": "pgoutput",
+    "publication.autocreate.mode": "filtered",
+    "slot.name": "crypto_slot",
+    "topic.prefix": "crypto",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "rewrite",
+    "snapshot.mode": "initial",
+    "time.precision.mode": "connect",
+    "decimal.handling.mode": "double"
+  }
+}

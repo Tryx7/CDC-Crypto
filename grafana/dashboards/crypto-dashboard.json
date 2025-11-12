@@ -1,0 +1,258 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "crypto-dashboard",
+    "title": "Cryptocurrency Real-Time Analytics",
+    "tags": ["crypto", "binance", "real-time"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 0,
+    "refresh": "5s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Top 5 Cryptocurrencies by 24h % Gain",
+        "type": "table",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "postgres",
+              "uid": "PostgreSQL"
+            },
+            "rawSql": "SELECT \n  symbol,\n  ROUND(price_change_percent::numeric, 2) as percent_change,\n  ROUND(last_price::numeric, 2) as current_price,\n  ROUND(volume::numeric, 2) as volume_24h,\n  timestamp\nFROM ticker_24h\nWHERE timestamp >= NOW() - INTERVAL '5 minutes'\nORDER BY price_change_percent DESC\nLIMIT 5",
+            "format": "table"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "displayMode": "auto"
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Top 5 Cryptocurrencies by 24h % Loss",
+        "type": "table",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 0
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "postgres",
+              "uid": "PostgreSQL"
+            },
+            "rawSql": "SELECT \n  symbol,\n  ROUND(price_change_percent::numeric, 2) as percent_change,\n  ROUND(last_price::numeric, 2) as current_price,\n  ROUND(volume::numeric, 2) as volume_24h,\n  timestamp\nFROM ticker_24h\nWHERE timestamp >= NOW() - INTERVAL '5 minutes'\nORDER BY price_change_percent ASC\nLIMIT 5",
+            "format": "table"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "BTC Price Trend (Last 24 Hours)",
+        "type": "timeseries",
+        "gridPos": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 8
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "postgres",
+              "uid": "PostgreSQL"
+            },
+            "rawSql": "SELECT \n  timestamp as time,\n  ROUND(close_price::numeric, 2) as price\nFROM klines\nWHERE symbol = 'BTCUSDT' \n  AND interval = '1h'\n  AND timestamp >= NOW() - INTERVAL '24 hours'\nORDER BY timestamp",
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisLabel": "Price (USDT)",
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "showPoints": "auto"
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "ETH Price Trend (Last 24 Hours)",
+        "type": "timeseries",
+        "gridPos": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 8
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "postgres",
+              "uid": "PostgreSQL"
+            },
+            "rawSql": "SELECT \n  timestamp as time,\n  ROUND(close_price::numeric, 2) as price\nFROM klines\nWHERE symbol = 'ETHUSDT' \n  AND interval = '1h'\n  AND timestamp >= NOW() - INTERVAL '24 hours'\nORDER BY timestamp",
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisLabel": "Price (USDT)",
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10
+            }
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "BTC Candlestick Chart (1h intervals)",
+        "type": "candlestick",
+        "gridPos": {
+          "h": 10,
+          "w": 24,
+          "x": 0,
+          "y": 17
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "postgres",
+              "uid": "PostgreSQL"
+            },
+            "rawSql": "SELECT \n  timestamp as time,\n  ROUND(open_price::numeric, 2) as open,\n  ROUND(high_price::numeric, 2) as high,\n  ROUND(low_price::numeric, 2) as low,\n  ROUND(close_price::numeric, 2) as close\nFROM klines\nWHERE symbol = 'BTCUSDT' \n  AND interval = '1h'\n  AND timestamp >= NOW() - INTERVAL '48 hours'\nORDER BY timestamp",
+            "format": "time_series"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Trading Volume by Symbol (Last Hour)",
+        "type": "barchart",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 27
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "postgres",
+              "uid": "PostgreSQL"
+            },
+            "rawSql": "SELECT \n  symbol,\n  ROUND(SUM(volume::numeric), 2) as total_volume\nFROM ticker_24h\nWHERE timestamp >= NOW() - INTERVAL '1 hour'\nGROUP BY symbol\nORDER BY total_volume DESC\nLIMIT 10",
+            "format": "table"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Recent Trades Count by Symbol",
+        "type": "stat",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 27
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "postgres",
+              "uid": "PostgreSQL"
+            },
+            "rawSql": "SELECT \n  symbol,\n  COUNT(*) as trade_count\nFROM recent_trades\nWHERE timestamp >= NOW() - INTERVAL '5 minutes'\nGROUP BY symbol\nORDER BY trade_count DESC",
+            "format": "table"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "yellow",
+                  "value": 50
+                },
+                {
+                  "color": "red",
+                  "value": 100
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 8,
+        "title": "Order Book Spread (BTC)",
+        "type": "timeseries",
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 35
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": {
+              "type": "postgres",
+              "uid": "PostgreSQL"
+            },
+            "rawSql": "WITH bid_ask AS (\n  SELECT \n    timestamp,\n    MAX(CASE WHEN side = 'BID' THEN bid_price END) as best_bid,\n    MIN(CASE WHEN side = 'ASK' THEN ask_price END) as best_ask\n  FROM order_book\n  WHERE symbol = 'BTCUSDT'\n    AND timestamp >= NOW() - INTERVAL '1 hour'\n  GROUP BY timestamp\n)\nSELECT \n  timestamp as time,\n  ROUND((best_ask - best_bid)::numeric, 2) as spread\nFROM bid_ask\nWHERE best_bid IS NOT NULL AND best_ask IS NOT NULL\nORDER BY timestamp",
+            "format": "time_series"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "axisLabel": "Spread (USDT)"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
